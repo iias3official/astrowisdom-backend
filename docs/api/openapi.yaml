@@ -1,0 +1,671 @@
+openapi: 3.0.3
+info:
+  title: AstroWisdom API
+  description: Backend API for AstroWisdom - Astrology Consultation Platform
+  version: 1.0.0
+  contact:
+    name: AstroWisdom Team
+    email: support@astrowisdom.com
+  license:
+    name: ISC
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://staging-api.astrowisdom.com
+    description: Staging server
+  - url: https://api.astrowisdom.com
+    description: Production server
+
+tags:
+  - name: Health
+    description: Health check and version endpoints
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Users
+    description: User profile and preferences
+  - name: Astrologers
+    description: Astrologer management and discovery
+  - name: Chat
+    description: Real-time chat messaging
+  - name: Calls
+    description: Voice and video calling
+  - name: Wallet
+    description: Wallet and balance management
+  - name: Payments
+    description: Payment processing
+  - name: Horoscope
+    description: Horoscope predictions
+  - name: Reports
+    description: Astrology reports generation
+
+paths:
+  /healthz:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns API health status
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  message:
+                    type: string
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /version:
+    get:
+      tags:
+        - Health
+      summary: API version
+      description: Returns API version information
+      responses:
+        '200':
+          description: Version information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: string
+                  environment:
+                    type: string
+                  name:
+                    type: string
+
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user
+      description: Create a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user and return JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/verify-otp:
+    post:
+      tags:
+        - Authentication
+      summary: Verify OTP
+      description: Verify one-time password sent to phone/email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - phone
+                - otp
+              properties:
+                phone:
+                  type: string
+                otp:
+                  type: string
+      responses:
+        '200':
+          description: OTP verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/astrologers:
+    get:
+      tags:
+        - Astrologers
+      summary: List astrologers
+      description: Get list of astrologers with optional filters
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [vedic, tarot, numerology, palmistry]
+        - name: isOnline
+          in: query
+          schema:
+            type: boolean
+        - name: minRating
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 5
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [rating, price, experience]
+      responses:
+        '200':
+          description: List of astrologers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Astrologer'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /api/astrologers/{id}:
+    get:
+      tags:
+        - Astrologers
+      summary: Get astrologer details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Astrologer details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Astrologer'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/chat/conversations:
+    get:
+      tags:
+        - Chat
+      summary: List conversations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+    post:
+      tags:
+        - Chat
+      summary: Create conversation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - astrologerId
+              properties:
+                astrologerId:
+                  type: string
+      responses:
+        '201':
+          description: Conversation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+
+  /api/chat/conversations/{id}/messages:
+    get:
+      tags:
+        - Chat
+      summary: Get messages
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: before
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+    post:
+      tags:
+        - Chat
+      summary: Send message
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '201':
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
+
+  /api/wallet/balance:
+    get:
+      tags:
+        - Wallet
+      summary: Get wallet balance
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Wallet balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletBalance'
+
+  /api/wallet/recharge:
+    post:
+      tags:
+        - Wallet
+      summary: Recharge wallet
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+              properties:
+                amount:
+                  type: number
+                  minimum: 10
+      responses:
+        '200':
+          description: Payment order created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+                  amount:
+                    type: number
+                  currency:
+                    type: string
+
+  /api/horoscope/daily/{sign}:
+    get:
+      tags:
+        - Horoscope
+      summary: Daily horoscope
+      parameters:
+        - name: sign
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces]
+      responses:
+        '200':
+          description: Daily horoscope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Horoscope'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - phone
+        - name
+      properties:
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum: [male, female, other]
+
+    LoginRequest:
+      type: object
+      required:
+        - phone
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        zodiacSign:
+          type: string
+        profilePhoto:
+          type: string
+        walletBalance:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    Astrologer:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        expertise:
+          type: string
+        rating:
+          type: number
+        reviews:
+          type: integer
+        experience:
+          type: string
+        price:
+          type: number
+        languages:
+          type: array
+          items:
+            type: string
+        isOnline:
+          type: boolean
+        consultations:
+          type: integer
+        about:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+
+    ChatMessage:
+      type: object
+      properties:
+        messageId:
+          type: string
+        conversationId:
+          type: string
+        senderId:
+          type: string
+        receiverId:
+          type: string
+        type:
+          type: string
+          enum: [text, image, system]
+        body:
+          type: string
+        metadata:
+          type: object
+        status:
+          type: string
+          enum: [sent, delivered, read]
+        createdAt:
+          type: string
+          format: date-time
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        astrologerId:
+          type: string
+        lastMessage:
+          $ref: '#/components/schemas/ChatMessage'
+        unreadCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SendMessageRequest:
+      type: object
+      required:
+        - type
+        - body
+      properties:
+        type:
+          type: string
+          enum: [text, image]
+        body:
+          type: string
+        metadata:
+          type: object
+
+    WalletBalance:
+      type: object
+      properties:
+        balance:
+          type: number
+        currency:
+          type: string
+        lastTransaction:
+          type: object
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+            amount:
+              type: number
+            timestamp:
+              type: string
+              format: date-time
+
+    Horoscope:
+      type: object
+      properties:
+        sign:
+          type: string
+        date:
+          type: string
+          format: date
+        prediction:
+          type: string
+        lucky:
+          type: object
+          properties:
+            number:
+              type: array
+              items:
+                type: integer
+            color:
+              type: string
+            time:
+              type: string
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        pages:
+          type: integer
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Unauthorized
+              message:
+                type: string
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Not Found
+              message:
+                type: string
+
+    Conflict:
+      description: Resource already exists
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Conflict
+              message:
+                type: string

@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChatMessage",
+  "type": "object",
+  "required": ["messageId", "conversationId", "senderId", "receiverId", "type", "body", "createdAt", "status"],
+  "properties": {
+    "messageId": {
+      "type": "string",
+      "description": "Unique identifier for the message",
+      "example": "msg_123abc456def"
+    },
+    "conversationId": {
+      "type": "string",
+      "description": "ID of the conversation this message belongs to",
+      "example": "conv_789xyz"
+    },
+    "senderId": {
+      "type": "string",
+      "description": "ID of the user who sent the message",
+      "example": "user_abc123"
+    },
+    "receiverId": {
+      "type": "string",
+      "description": "ID of the user who will receive the message",
+      "example": "astrologer_xyz789"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["text", "image", "system"],
+      "description": "Type of message",
+      "example": "text"
+    },
+    "body": {
+      "type": "string",
+      "description": "Content of the message (text or image URL)",
+      "example": "Hello, I need help with my horoscope"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata for the message",
+      "properties": {
+        "imageUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "imageSize": {
+          "type": "integer"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["sent", "delivered", "read"],
+      "description": "Delivery status of the message",
+      "example": "delivered"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the message was created",
+      "example": "2025-10-28T10:30:00Z"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the message status was last updated"
+    }
+  }
+}

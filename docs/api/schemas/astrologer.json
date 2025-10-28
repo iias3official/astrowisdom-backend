@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Astrologer",
+  "type": "object",
+  "required": ["id", "name", "expertise", "rating", "experience", "price", "isOnline"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the astrologer",
+      "example": "astro_abc123"
+    },
+    "name": {
+      "type": "string",
+      "description": "Full name of the astrologer",
+      "example": "Dr. Rajesh Kumar"
+    },
+    "expertise": {
+      "type": "string",
+      "description": "Primary expertise area",
+      "example": "Vedic Astrology"
+    },
+    "rating": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5,
+      "description": "Average rating",
+      "example": 4.8
+    },
+    "reviews": {
+      "type": "integer",
+      "description": "Total number of reviews",
+      "example": 1250
+    },
+    "experience": {
+      "type": "string",
+      "description": "Years of experience",
+      "example": "15 years"
+    },
+    "price": {
+      "type": "number",
+      "description": "Price per minute in INR",
+      "example": 25
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Languages spoken",
+      "example": ["Hindi", "English"]
+    },
+    "isOnline": {
+      "type": "boolean",
+      "description": "Current online status",
+      "example": true
+    },
+    "consultations": {
+      "type": "integer",
+      "description": "Total consultations completed",
+      "example": 5420
+    },
+    "about": {
+      "type": "string",
+      "description": "Biography and background",
+      "example": "Expert in Vedic Astrology with over 15 years of experience..."
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of skills and specializations",
+      "example": ["Marriage", "Career", "Health", "Finance"]
+    },
+    "profilePhoto": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to profile photo"
+    },
+    "availability": {
+      "type": "object",
+      "description": "Weekly availability schedule",
+      "properties": {
+        "monday": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": { "type": "string", "example": "09:00" },
+              "end": { "type": "string", "example": "18:00" }
+            }
+          }
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

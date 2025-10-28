@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AstrologyReport",
+  "type": "object",
+  "required": ["id", "userId", "type", "status", "createdAt"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique report ID",
+      "example": "report_abc123"
+    },
+    "userId": {
+      "type": "string",
+      "description": "ID of the user who ordered the report",
+      "example": "user_123"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["birth_chart", "yearly_forecast", "marriage_compatibility", "career_guidance", "custom"],
+      "description": "Type of report",
+      "example": "birth_chart"
+    },
+    "title": {
+      "type": "string",
+      "description": "Report title",
+      "example": "Detailed Birth Chart Analysis"
+    },
+    "description": {
+      "type": "string",
+      "description": "Report description"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "processing", "completed", "failed"],
+      "description": "Report generation status",
+      "example": "completed"
+    },
+    "price": {
+      "type": "number",
+      "description": "Price paid for the report",
+      "example": 499
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR"
+    },
+    "birthDetails": {
+      "type": "object",
+      "description": "User's birth details for report generation",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "example": "1990-05-15"
+        },
+        "time": {
+          "type": "string",
+          "example": "14:30"
+        },
+        "place": {
+          "type": "string",
+          "example": "Mumbai, India"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "description": "Report content sections",
+      "properties": {
+        "summary": { "type": "string" },
+        "planets": { "type": "object" },
+        "houses": { "type": "object" },
+        "predictions": { "type": "array", "items": { "type": "string" } },
+        "remedies": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "pdfUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to download PDF version of report"
+    },
+    "generatedBy": {
+      "type": "string",
+      "description": "ID of astrologer who generated the report (if manual)",
+      "example": "astro_123"
+    },
+    "validUntil": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Expiry date for report access"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when report was completed"
+    }
+  }
+}
